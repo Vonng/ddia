@@ -90,8 +90,8 @@ def main() -> int:
     args = parser.parse_args()
 
     root = args.root.resolve()
-    files = sorted((root / "content" / "zh").glob("*.md"))
-    files += sorted((root / "content" / "v1").glob("*.md"))
+    files = sorted((root / "content" / "v2" / "zh").glob("*.md"))
+    files += sorted((root / "content" / "v1" / "zh").glob("*.md"))
     changed: list[Path] = []
     counters: Counter[str] = Counter()
 

@@ -11,6 +11,8 @@ import sys
 import re
 from pathlib import Path
 
+from book_sources import chapter_file
+
 
 def extract_front_matter_title(content):
     """Extract title from Hugo front matter"""
@@ -101,7 +103,7 @@ def generate_toc_entry(file_name, title, lang, depth, content_dir):
     
     # If effective_depth >= 1, extract headings from file
     if effective_depth >= 1:
-        file_path = content_dir / file_name
+        file_path = content_dir / (chapter_file(Path(file_name).stem) + '.md')
         if file_path.exists():
             with open(file_path, 'r', encoding='utf-8') as f:
                 content = f.read()
@@ -211,7 +213,7 @@ def main():
     # Get content directory
     script_dir = Path(__file__).parent
     project_root = script_dir.parent
-    content_dir = project_root / 'content' / lang
+    content_dir = project_root / 'content' / 'v2' / lang
     
     if not content_dir.exists():
         print(f"Error: Content directory {content_dir} does not exist")
@@ -221,7 +223,7 @@ def main():
     file_order = [
         'preface.md',
         'ch1.md', 'ch2.md', 'ch3.md', 'ch4.md', 'ch5.md', 'ch6.md',
-        'ch7.md', 'ch8.md', 'ch9.md', 'ch10.md', 'ch11.md', 'ch12.md', 'ch13.md',
+        'ch7.md', 'ch8.md', 'ch9.md', 'ch10.md', 'ch11.md', 'ch12.md', 'ch13.md', 'ch14.md',
         'glossary.md',
         'colophon.md'
     ]
@@ -230,7 +232,7 @@ def main():
     all_entries = []
     
     for file_name in file_order:
-        file_path = content_dir / file_name
+        file_path = content_dir / (chapter_file(Path(file_name).stem) + '.md')
         if file_path.exists():
             with open(file_path, 'r', encoding='utf-8') as f:
                 content = f.read()

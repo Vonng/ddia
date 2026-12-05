@@ -2,8 +2,11 @@
 
 from pathlib import Path
 import importlib.util
+import sys
 import unittest
 
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 spec = importlib.util.spec_from_file_location(
     "emphasis_style", Path(__file__).resolve().parents[1] / "emphasis-style.py"

@@ -266,7 +266,7 @@ def bootstrap_history(api, metadata, day):
 
 def sync_roster(source_root, people, records, day, edition='v2'):
     """Update shared credit and the selected edition's contribution table."""
-    languages = {'v2': ('zh',), 'v1': ('v1',), 'all': ('zh', 'v1')}[edition]
+    editions = ('v2', 'v1') if edition == 'all' else (edition,)
     path = source_root / 'data/contributors.yaml'
     data = yaml.safe_load(path.read_text())
     entries = {item['github'].lower(): item for item in data['items']}
@@ -316,7 +316,7 @@ def sync_roster(source_root, people, records, day, edition='v2'):
         table.append(f'| [{kind} #{record["number"]}]({record["html_url"]}) | {author} | {title} | {status} |')
     table.append('<!-- CONTRIBUTIONS:END -->')
     block = '\n'.join(table)
-    pages = [readme, *(source_root / 'content' / language / 'contrib.md' for language in languages)]
+    pages = [readme, *(source_root / 'content' / version / 'zh' / 'contrib.md' for version in editions)]
     for path in pages:
         text = path.read_text()
         pattern = r'<!-- CONTRIBUTIONS:START -->.*?<!-- CONTRIBUTIONS:END -->' if '<!-- CONTRIBUTIONS:START -->' in text else r'^\| ISSUE & Pull Requests[^\n]*(?:\n\|[^\n]*)+'

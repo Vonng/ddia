@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 import argparse
 import json
-import os
 from pathlib import Path
-import sys
 import re
 import unicodedata
+from opencc_config import make_converter
 
 EXTERNAL_URL_RE = re.compile(r'https?://[^\s<>]+')
 
@@ -34,6 +33,8 @@ def process_urls(text, src_folder, dst_folder):
         '/preface', '/glossary', '/colophon', '/contrib', '/indexes', '/toc'
     ]
     
+    route = 'v1/tw' if dst_folder == 'v1_tw' else dst_folder
+
     # 对每个页面路径进行替换
     for page_path in page_paths:
         # 匹配 Markdown 链接格式 [text](page_path) 或 [text](page_path#anchor)
@@ -45,9 +46,9 @@ def process_urls(text, src_folder, dst_folder):
             page_part = match.group(3)
             anchor_part = match.group(4) or ''
             if not folder_part:
-                return f'[{text_part}](/{dst_folder}{page_part}{anchor_part})'  # 默认版本没有语言前缀，添加目标版本前缀
+                return f'[{text_part}](/{route}{page_part}{anchor_part})'  # 默认版本没有语言前缀，添加目标版本前缀
             elif folder_part[1:] == src_folder:
-                return f'[{text_part}](/{dst_folder}{page_part}{anchor_part})'  # 其它中文版本，有类似 /v1 的前缀，根据输入参数进行替换
+                return f'[{text_part}](/{route}{page_part}{anchor_part})'  # 其它中文版本，有类似 /v1 的前缀，根据输入参数进行替换
             else:
                 text = f'[{text_part}]({folder_part}{page_part}{anchor_part})'
                 print(f'unknown folder part in: {text}, keep it unchanged')
@@ -58,22 +59,12 @@ def process_urls(text, src_folder, dst_folder):
     if src_folder == 'zh' and dst_folder == 'tw':
         text = re.sub(
             r'(\[[^\]]*\]\()/v1(?=[/#)])',
-            r'\1/v1_tw',
+            r'\1/v1/tw',
             text,
         )
     
     return text
 
-
-def make_converter(cfg):
-    """Support both native OpenCC and opencc-python-reimplemented configs."""
-    import opencc
-    try:
-        return opencc.OpenCC(cfg)
-    except FileNotFoundError:
-        if cfg.endswith('.json'):
-            return opencc.OpenCC(cfg[:-5])
-        raise
 
 def convert_file_legacy(src_filepath, dst_filepath, src_folder, dst_folder, cfg='s2twp.json'):
     print("convert %s to %s" % (src_filepath, dst_filepath))
@@ -113,14 +104,13 @@ def convert_file_legacy(src_filepath, dst_filepath, src_folder, dst_folder, cfg=
             for line in src))
 
 def convert_legacy(zh_folder, tw_folder):
-    home = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), '..'))
-    zh_dirpath = os.path.join(home, 'content', zh_folder)
-    tw_dirpath = os.path.join(home, 'content', tw_folder)
-    for file in os.listdir(zh_dirpath):
-        if file.endswith('.md'):
-            zh_filepath = os.path.join(zh_dirpath, file)
-            tw_filepath = os.path.join(tw_dirpath, file)
-            convert_file_legacy(zh_filepath, tw_filepath, zh_folder, tw_folder)
+    edition = Path(__file__).resolve().parents[1] / 'content/v1'
+    sources = sorted((edition / 'zh').iterdir())
+    target_dir = edition / 'tw'
+    target_dir.mkdir(exist_ok=True)
+    for source in sources:
+        if source.suffix == '.md':
+            convert_file_legacy(source, target_dir / source.name, zh_folder, tw_folder)
 
 
 # Only the second edition uses these repairs. The first-edition path above is
@@ -155,8 +145,9 @@ PAGE_NAMES = {*(f'ch{n}' for n in range(1, 15)), 'part-i', 'part-ii',
 
 def process_url_v2(url):
     """Rewrite only a known local page; keep the suffix and external bytes."""
-    if re.match(r'^/v1(?=[/#?]|$)', url):
-        return '/v1_tw' + url[3:]
+    archive = re.fullmatch(r'/v1(?:/([^/#?]+))?(/?(?:[?#].*)?)', url)
+    if archive and (not archive[1] or archive[1] in PAGE_NAMES):
+        return '/v1/tw' + url[3:]
     match = re.fullmatch(r'/(?:zh/)?([^/#?]+)(/?(?:[?#].*)?)', url)
     if match and match[1] in PAGE_NAMES:
         return '/tw/' + match[1] + match[2]
@@ -384,7 +375,7 @@ def convert_v2(repo_root=None, *, check=False, cfg='s2twp.json', verify_current=
     root = Path(repo_root or Path(__file__).resolve().parent.parent)
     converter = make_converter(cfg)
     rules = load_overrides()
-    sources = sorted((root / 'content/zh').glob('*.md'))
+    sources = sorted((root / 'content/v2/zh').glob('*.md'))
     unknown = {rule['file'] for rule in rules} - {path.name for path in sources}
     if unknown:
         raise ValueError(f'TW overrides refer to missing files: {sorted(unknown)}')
@@ -394,19 +385,20 @@ def convert_v2(repo_root=None, *, check=False, cfg='s2twp.json', verify_current=
     # leave partially regenerated content behind.
     for source in sources:
         result, hits = convert_document_v2(source.read_text(encoding='utf-8'), source.name, converter, rules)
-        converted.append((root / 'content/tw' / source.name, result))
+        converted.append((root / 'content/v2/tw' / source.name, result))
         counts.update(hits)
     if check and verify_current:
         stale = [str(target.relative_to(root)) for target, result in converted
                  if not target.is_file() or target.read_text(encoding='utf-8') != result]
-        stale.extend(str(path.relative_to(root)) for path in sorted((root / 'content/tw').glob('*.md'))
+        stale.extend(str(path.relative_to(root)) for path in sorted((root / 'content/v2/tw').glob('*.md'))
                      if path.name not in {source.name for source in sources})
         if stale:
             raise ValueError(f'TW v2 differs from its reviewed generator output: {stale}')
     if not check:
+        (root / 'content/v2/tw').mkdir(exist_ok=True)
         for target, result in converted:
             target.write_text(result, encoding='utf-8')
-            print(f'convert content/zh/{target.name} to content/tw/{target.name}')
+            print(f'convert content/v2/zh/{target.name} to content/v2/tw/{target.name}')
     return {'edition': 'v2', 'files': len(converted), 'override_rules': len(counts),
             'override_replacements': sum(counts.values()), 'hits': counts,
             'check_only': check}

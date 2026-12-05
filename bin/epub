@@ -14,7 +14,7 @@ trap 'rm -rf -- "$TEMP_DIR"' EXIT
 
 # Preprocess Markdown files to convert Hugo shortcodes
 echo "Preprocessing Markdown files..."
-python3 "${SCRIPT_DIR}/preprocess-epub.py" "${INPUT_DIR}/content/zh" "$TEMP_DIR"
+python3 "${SCRIPT_DIR}/preprocess-epub.py" "${INPUT_DIR}/content/v2/zh" "$TEMP_DIR"
 book_inputs=()
 while IFS= read -r filename; do
 	book_inputs+=("${TEMP_DIR}/${filename}")

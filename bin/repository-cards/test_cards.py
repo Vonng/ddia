@@ -202,13 +202,13 @@ class ContributorTests(unittest.TestCase):
             readme = root / 'README.md'
             readme.write_text('<details>\n<summary>1 位贡献者</summary>\nOld names\n</details>\n' + old_table)
             pages = [readme]
-            for language in ('zh', 'v1'):
-                page = root / 'content' / language / 'contrib.md'
+            for edition in ('v2', 'v1'):
+                page = root / 'content' / edition / 'zh' / 'contrib.md'
                 page.parent.mkdir(parents=True)
                 page.write_text('Retained introduction\n' + old_table)
-                if language == 'zh':
+                if edition == 'v2':
                     pages.append(page)
-            first_edition = root / 'content/v1/contrib.md'
+            first_edition = root / 'content/v1/zh/contrib.md'
             original_first_edition = first_edition.read_bytes()
             people = [person('Alice'), person('Bob')]
             update.sync_roster(root, people, records, '2026-09-20')

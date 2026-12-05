@@ -11,7 +11,7 @@ character gets one outside ASCII space.  Punctuation, brackets, link syntax,
 function notation, fenced code, and inline code are left compact.
 
 Simplified Chinese is the authority.  After ``--write``, regenerate
-``content/tw`` with ``bin/zh-tw.py`` (or ``make translate``).
+``content/v2/tw`` with ``bin/zh-tw.py`` (or ``make translate``).
 """
 
 from __future__ import annotations
@@ -20,9 +20,11 @@ import argparse
 import re
 from pathlib import Path
 
+from book_sources import V2
+
 
 PROSE_FILES = [
-    *(f"ch{number}.md" for number in range(1, 15)),
+    *(f"{topic}.md" for topic in V2),
     "part-i.md",
     "part-ii.md",
     "part-iii.md",
@@ -164,7 +166,7 @@ def main() -> int:
 
     validate_examples()
     root = args.root.resolve()
-    source = root / "content" / "zh"
+    source = root / "content" / "v2" / "zh"
     changed: list[Path] = []
 
     for filename in SPACING_FILES:

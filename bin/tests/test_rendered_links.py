@@ -1,8 +1,11 @@
 from pathlib import Path
 import importlib.util
+import sys
 import tempfile
 import unittest
 
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 spec = importlib.util.spec_from_file_location(
     'rendered_links', Path(__file__).resolve().parents[1]/'check-rendered-links.py'
@@ -15,8 +18,8 @@ class RenderedLinksTests(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory(); self.addCleanup(directory.cleanup)
         self.root = Path(directory.name); self.public = self.root/'public'
-        (self.root/'content/zh').mkdir(parents=True)
-        (self.root/'content/zh/ch1.md').write_text('Chapter source')
+        (self.root/'content/v2/zh').mkdir(parents=True)
+        (self.root/'content/v2/zh/ch1.md').write_text('Chapter source')
         (self.public/'ch1').mkdir(parents=True)
         (self.public/'index.html').write_text('<a href="/ch1/#section">Chapter</a>')
         (self.public/'ch1/index.html').write_text('<h2 id="section">Section</h2>')

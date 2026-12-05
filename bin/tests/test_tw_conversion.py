@@ -4,12 +4,15 @@ from contextlib import redirect_stdout
 import importlib.util
 import io
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
 
-spec = importlib.util.spec_from_file_location('tw_conversion', Path(__file__).resolve().parents[1] / 'zh-tw.py')
+BIN = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(BIN))
+spec = importlib.util.spec_from_file_location('tw_conversion', BIN / 'zh-tw.py')
 tw = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tw)
 try:
@@ -67,9 +70,9 @@ class ConversionTests(unittest.TestCase):
         self.assertIn('採用規範。', result)
 
     def test_local_routes_keep_trailing_slashes_and_external_paths(self):
-        source = '[序言](/preface/) [目录](/zh/toc/#目录) [第一版](/v1/ch1#复制) [外部](https://example.com/ch1/)'
+        source = '[序言](/preface/) [目录](/zh/toc/#目录) [第一版](/v1/ch1#复制) [插图](/v1/fig1-1.png) [外部](https://example.com/ch1/)'
         result = self.convert(source)
-        for destination in ('/tw/preface/', '/tw/toc/#目录', '/v1_tw/ch1#复制', 'https://example.com/ch1/'):
+        for destination in ('/tw/preface/', '/tw/toc/#目录', '/v1/tw/ch1#复制', '/v1/fig1-1.png', 'https://example.com/ch1/'):
             self.assertIn('](' + destination + ')', result)
 
     def test_reference_destination_and_title_are_separate(self):
@@ -182,22 +185,37 @@ class ConversionTests(unittest.TestCase):
     def test_check_is_read_only_and_detects_stale_output(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for edition in ('zh', 'tw', 'v1', 'v1_tw'):
+            for edition in ('v2/zh', 'v2/tw', 'v1/zh', 'v1/tw'):
                 (root / 'content' / edition).mkdir(parents=True)
-            (root / 'content/zh/test.md').write_text('采用规范')
-            (root / 'content/tw/test.md').write_text('採用規範')
-            archive = root / 'content/v1_tw/ch1.md'
+            (root / 'content/v2/zh/test.md').write_text('采用规范')
+            (root / 'content/v2/tw/test.md').write_text('採用規範')
+            archive = root / 'content/v1/tw/ch1.md'
             archive.write_bytes(b'archived original\n')
-            before = {p: p.read_bytes() for p in (root / 'content').glob('*/*.md')}
+            before = {p: p.read_bytes() for p in (root / 'content').rglob('*.md')}
             with patch.object(tw, 'load_overrides', return_value=[]):
                 report = tw.convert_v2(root, check=True)
                 self.assertEqual(report['files'], 1)
-                (root / 'content/tw/test.md').write_text('stale')
+                (root / 'content/v2/tw/test.md').write_text('stale')
                 with self.assertRaisesRegex(ValueError, 'differs from its reviewed generator output'):
                     tw.convert_v2(root, check=True)
             self.assertEqual(archive.read_bytes(), before[archive])
-            self.assertEqual((root / 'content/zh/test.md').read_bytes(), before[root / 'content/zh/test.md'])
-            self.assertEqual((root / 'content/tw/test.md').read_text(), 'stale')
+            self.assertEqual((root / 'content/v2/zh/test.md').read_bytes(), before[root / 'content/v2/zh/test.md'])
+            self.assertEqual((root / 'content/v2/tw/test.md').read_text(), 'stale')
+
+    def test_regenerate_missing_traditional_edition(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / 'content/v2/zh/test.md'
+            source.parent.mkdir(parents=True)
+            source.write_text('采用规范')
+            target = root / 'content/v2/tw/test.md'
+            with patch.object(tw, 'load_overrides', return_value=[]), redirect_stdout(io.StringIO()):
+                with self.assertRaisesRegex(ValueError, 'differs from its reviewed generator output'):
+                    tw.convert_v2(root, check=True)
+                self.assertFalse(target.parent.exists())
+                tw.convert_v2(root)
+                self.assertEqual(target.read_text(), '採用規範')
+                tw.convert_v2(root, check=True)
 
 
 if __name__ == '__main__':

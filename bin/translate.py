@@ -2,10 +2,9 @@
 Refer to https://github.com/BYVoid/OpenCC
 """
 import click
-import opencc
-
 from pathlib import Path
-from pprint import pprint
+
+from opencc_config import make_converter
 
 
 @click.group()
@@ -20,9 +19,11 @@ def convert(infile: str, outfile: str, cfg: str):
         outfile (str): output file
         cfg (str): config
     """
-    converter = opencc.OpenCC(cfg)
-    with open(infile, "r") as inf, open(outfile, "w+") as outf:
-        outf.write("\n".join(converter.convert(line) for line in inf))
+    converter = make_converter(cfg)
+    with open(infile, encoding="utf-8", newline="") as source:
+        converted = converter.convert(source.read())
+    with open(outfile, "w", encoding="utf-8", newline="") as target:
+        target.write(converted)
     print(f"Convert to {outfile}")
 
 
@@ -48,13 +49,8 @@ def repo(infolder, outfolder, cfg):
     if not Path(outfolder).exists():
         Path(outfolder).mkdir(parents=True)
         print(f"Create {outfolder}")
-    infiles = Path(infolder).resolve().glob("*.md")
-    pair = [
-        {"infile": str(infile), "outfile": str(Path(outfolder).resolve() / infile.name)}
-        for idx, infile in enumerate(infiles)
-    ]
-    for p in pair:
-        convert(p["infile"], p["outfile"], cfg)
+    for source in sorted(Path(infolder).glob("*.md")):
+        convert(source, Path(outfolder) / source.name, cfg)
 
 
 if __name__ == "__main__":

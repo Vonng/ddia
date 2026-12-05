@@ -1,6 +1,7 @@
 HUGO ?= hugo
 OINK_LOCAL ?= $(HOME)/pgsty/oink
 PORT ?= 1313
+PUBLIC ?= public
 
 # Keep local development independent of module workspaces and vendored pins.
 export GOWORK := off
@@ -20,22 +21,22 @@ dev: theme-local
 	$(LOCAL_HUGO) server --renderToMemory -DFE --bind 127.0.0.1 --port "$(PORT)" --noBuildLock
 
 serve:
-	$(PINNED_HUGO) serve --environment production --minify --disableFastRender --disableLiveReload
+	$(PINNED_HUGO) serve --port "$(PORT)" --environment production --minify --disableFastRender --disableLiveReload
 
 b:build
 build:
-	$(PINNED_HUGO) build
+	$(PINNED_HUGO) build --environment production --destination "$(PUBLIC)" --cleanDestinationDir
 
 check: translation-check
 	GOWORK=off go mod verify
-	$(PINNED_HUGO) --cleanDestinationDir \
+	$(PINNED_HUGO) --destination "$(PUBLIC)" --cleanDestinationDir \
 		--printPathWarnings --printI18nWarnings
-	PYTHONDONTWRITEBYTECODE=1 python3 bin/check-rendered-links.py --all
+	PYTHONDONTWRITEBYTECODE=1 python3 bin/check-rendered-links.py --public "$(PUBLIC)" --all --editions
 
 check-local: theme-local translation-check
-	$(LOCAL_HUGO) --cleanDestinationDir \
+	$(LOCAL_HUGO) --destination "$(PUBLIC)" --cleanDestinationDir \
 		--printPathWarnings --printI18nWarnings
-	PYTHONDONTWRITEBYTECODE=1 python3 bin/check-rendered-links.py --all
+	PYTHONDONTWRITEBYTECODE=1 python3 bin/check-rendered-links.py --public "$(PUBLIC)" --all --editions
 
 .PHONY: default d dev serve b build check check-local
 
@@ -62,7 +63,7 @@ translation-tests:
 	PYTHONDONTWRITEBYTECODE=1 uv run --with opencc-python-reimplemented==0.1.7 -- python -m unittest discover -s bin/tests -p 'test_*.py' -v
 
 rendered-check:
-	PYTHONDONTWRITEBYTECODE=1 python3 bin/check-rendered-links.py --all
+	PYTHONDONTWRITEBYTECODE=1 python3 bin/check-rendered-links.py --public "$(PUBLIC)" --all --editions
 
 epub:
 	bin/epub

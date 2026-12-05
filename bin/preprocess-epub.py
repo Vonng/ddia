@@ -15,6 +15,8 @@ from html import escape
 from pathlib import Path
 from urllib.parse import unquote
 
+from book_sources import public_stem
+
 
 ATTR_RE = re.compile(r'([\w-]+)="([^"]*)"')
 FRONT_MATTER_RE = re.compile(
@@ -57,7 +59,7 @@ NATIVE_TABLE_RE = re.compile(
 ID_ATTR_RE = re.compile(r"#([A-Za-z][\w:.-]*)")
 LEGACY_FIGURE_RE = re.compile(r"\{\{<\s*figure\b(.*?)>\}\}", re.DOTALL)
 SITE_ONLY_RE = re.compile(
-    r"\{\{<\s*(?:book-(?:toc|figures|tables|equations|examples)|contributors)\b.*?>\}\}",
+    r"\{\{[<%]\s*(?:book-(?:toc|figures|tables|equations|examples)|contributors|ddia-contents)\b.*?[>%]\}\}",
     re.DOTALL,
 )
 ABS_IMAGE_RE = re.compile(r"!\[([^\]]*)\]\(/(?!static/)([^)]+)\)")
@@ -158,7 +160,7 @@ def _heading_ids(text: str) -> set[str]:
 
 def _heading_index(paths: list[Path]) -> dict[str, set[str]]:
     return {
-        path.stem: _heading_ids(path.read_text(encoding="utf-8")) for path in paths
+        public_stem(path.stem): _heading_ids(path.read_text(encoding="utf-8")) for path in paths
     }
 
 
@@ -326,7 +328,7 @@ def convert_markdown(
                 if attrs.get(kind):
                     anchor = f"{kind}-{attrs[kind]}"
                     break
-        page = attrs.get("page", "").strip("/")
+        page = public_stem(attrs.get("page", "").strip("/"))
         if anchor and page in heading_ids and anchor in heading_ids[page]:
             anchor = _heading_id(page, anchor)
         if not anchor:
@@ -467,7 +469,7 @@ def process_file(
         content = stream.read()
     converted = convert_markdown(
         content,
-        stem=Path(input_path).stem,
+        stem=public_stem(Path(input_path).stem),
         heading_ids=heading_ids,
     )
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
@@ -504,7 +506,7 @@ def main() -> int:
         for md_file in md_files:
             process_file(
                 str(md_file),
-                os.path.join(output_dir, md_file.name),
+                os.path.join(output_dir, public_stem(md_file.stem) + ".md"),
                 heading_ids,
             )
         print(f"\nTotal processed: {len(md_files)} files")

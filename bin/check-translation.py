@@ -16,6 +16,8 @@ from pathlib import Path
 import re
 from urllib.parse import unquote, urlsplit
 
+from book_sources import CHAPTERS, chapter_file, public_stem
+
 
 ATTR = re.compile(r'([\w-]+)=(["\'])(.*?)\2', re.S)
 SC = re.compile(r'\{\{<\s*(fig|eg|xref)\b(.*?)\s*/?>\}\}', re.S)
@@ -224,10 +226,10 @@ def check_index_terms(root: Path, errors: list[dict], totals: Counter) -> None:
             if match:
                 rows.append((number, len(match[1]), match[2].split(', [', 1)[0].strip()))
         return rows
-    a = bullets(root/'content/en/indexes.md'); b = bullets(root/'content/zh/indexes.md')
+    a = bullets(root/'reference/v2/en/indexes.md'); b = bullets(root/'content/v2/zh/indexes.md')
     totals['index_bullets'] = len(b); totals['configured_index_labels'] = len(config['terms'])
     if len(a) != len(b):
-        issue(errors, 'content/zh/indexes.md', 'index bullet alignment', {'en': len(a), 'zh': len(b)})
+        issue(errors, 'content/v2/zh/indexes.md', 'index bullet alignment', {'en': len(a), 'zh': len(b)})
         return
     found = set()
     for (_, depth, label), (line, other_depth, translated) in zip(a, b):
@@ -236,7 +238,7 @@ def check_index_terms(root: Path, errors: list[dict], totals: Counter) -> None:
         found.add(label); totals['reviewed_index_occurrences'] += 1
         expected = config['terms'][label]
         if depth != other_depth or translated != expected:
-            issue(errors, 'content/zh/indexes.md', 'reviewed index label',
+            issue(errors, 'content/v2/zh/indexes.md', 'reviewed index label',
                   {'english': label, 'actual': translated, 'expected': expected, 'same_depth': depth == other_depth}, line)
     for label in config['terms'].keys()-found:
         issue(errors, 'bin/translation-terms.json', 'reviewed index label absent from English index', label)
@@ -245,8 +247,10 @@ def check_index_terms(root: Path, errors: list[dict], totals: Counter) -> None:
 def run_checks(root: Path, chapters: list[int] | None = None) -> dict:
     """Return a structured read-only report. Extension checks can append issues."""
     chapters = chapters or list(range(1, 15)); errors = []; totals = Counter(); rows = []
-    en = {n: (root / f'content/en/ch{n}.md').read_text(encoding='utf-8') for n in range(1, 15)}
-    zh = {n: (root / f'content/zh/ch{n}.md').read_text(encoding='utf-8') for n in range(1, 15)}
+    en = {n: (root / f'reference/v2/en/ch{n}.md').read_text(encoding='utf-8') for n in range(1, 15)}
+    topics = CHAPTERS['v2']
+    zh = {n: (root/'content/v2/zh'/f'{topic}.md').read_text(encoding='utf-8')
+          for n, topic in enumerate(topics, 1)}
     title_en = {n: heading_titles(t) for n, t in en.items()}
     title_zh = {n: heading_titles(t) for n, t in zh.items()}
     ids = {n: set(all_ids(t)) for n, t in zh.items()}; definitions = {}
@@ -262,7 +266,7 @@ def run_checks(root: Path, chapters: list[int] | None = None) -> dict:
             definitions[(n, match[1])] = ('tbl', match[2])
 
     for n in chapters:
-        a, b = en[n], zh[n]; path = f'content/zh/ch{n}.md'; checks = {}; initial = len(errors)
+        a, b = en[n], zh[n]; path = f'content/v2/zh/{topics[n - 1]}.md'; checks = {}; initial = len(errors)
         def check(name, ok, detail=''):
             checks[name] = bool(ok)
             if not ok:
@@ -291,7 +295,7 @@ def run_checks(root: Path, chapters: list[int] | None = None) -> dict:
         for language, text in (('en', a), ('zh', b)):
             body = without_code(reference_regions(text)[0])
             for match in re.finditer(r'^\[\^([^\]]+)\]:', body, re.M):
-                issue(errors, f'content/{language}/ch{n}.md', 'body citation mistaken for a definition',
+                issue(errors, (f'reference/v2/en/ch{n}.md' if language == 'en' else path), 'body citation mistaken for a definition',
                       f'[^'+match[1]+']: at column zero is parsed as a definition; keep the citation in its sentence',
                       body[:match.start()].count('\n')+1)
         check('bibliography preservation with listed URL corrections', reference_tail(a) == reference_tail(b))
@@ -300,10 +304,11 @@ def run_checks(root: Path, chapters: list[int] | None = None) -> dict:
         check('table count', len(TABLE_SEPARATOR.findall(without_code(a))) == len(TABLE_SEPARATOR.findall(without_code(b))))
         xrefs = sc_records(b, 'xref')
         for rec in xrefs:
-            target = re.fullmatch(r'/ch(\d+)/?', rec.get('page', ''))
+            target_topic = rec.get('page', '').strip('/')
+            target = topics.index(target_topic) + 1 if target_topic in topics else None
             kinds = [k for k in ('fig', 'eg', 'tbl') if k in rec]
-            actual = definitions.get((int(target[1]), rec.get('anchor'))) if target else None
-            valid = bool(target and rec.get('anchor') in ids.get(int(target[1]), set()))
+            actual = definitions.get((target, rec.get('anchor')))
+            valid = bool(target and rec.get('anchor') in ids.get(target, set()))
             if kinds:
                 valid = valid and len(kinds) == 1 and actual == (kinds[0], rec[kinds[0]])
             if not valid:
@@ -311,20 +316,20 @@ def run_checks(root: Path, chapters: list[int] | None = None) -> dict:
         checks['xref target type and number'] = not any(e['check'] == 'xref target type and number' for e in errors[initial:])
         totals.update(figures=len(fb), examples=len(sc_records(b, 'eg')), xrefs=len(xrefs), footnote_references=len(footnote_references(b)))
         rows.append({'chapter': n, 'checks': checks})
-        check_images(root, a, f'content/en/ch{n}.md', errors, totals)
+        check_images(root, a, f'reference/v2/en/ch{n}.md', errors, totals)
 
     # Shared pages use the same page+anchor identity as chapters. For bilingual
     # chapter links, same-target occurrence order distinguishes title links from
     # descriptive links. Explicit quotation/TOC entries classify shared titles.
-    files = sorted((root/'content/zh').glob('*.md'))
+    files = sorted((root/'content/v2/zh').glob('*.md'))
     for file in files:
-        chapter_match = re.fullmatch(r'ch(\d+)\.md', file.name)
+        chapter_match = re.fullmatch(r'ch(\d+)', public_stem(file.stem))
         n = int(chapter_match[1]) if chapter_match else None
         if n is not None and n not in chapters:
             continue
         text = file.read_text(encoding='utf-8'); path = file.relative_to(root).as_posix()
         check_images(root, text, path, errors, totals)
-        english = root/'content/en'/file.name; title_flags = defaultdict(list)
+        english = root/'reference/v2/en'/f'{public_stem(file.stem)}.md'; title_flags = defaultdict(list)
         if english.is_file():
             for match in source_links(english.read_text(encoding='utf-8')):
                 target = normalize_target(match[2]); m = re.fullmatch(r'/ch(\d+)#(.+)', target)
@@ -339,7 +344,7 @@ def run_checks(root: Path, chapters: list[int] | None = None) -> dict:
                 continue
             if parsed.path.startswith(('/en/', '/zh/')):
                 issue(errors, path, 'language prefix in primary-page link', target, line); continue
-            if parsed.path in ('/tw', '/v1', '/v1_tw') or parsed.path.startswith(('/tw/', '/v1/', '/v1_tw/')):
+            if parsed.path in ('/tw', '/v1', '/v2', '/v1_tw') or parsed.path.startswith(('/tw/', '/v1/', '/v2/', '/v1_tw/')):
                 continue
             target = normalize_target(target)
             m = re.fullmatch(r'/ch(\d+)(?:#(.+))?', target)
@@ -348,7 +353,7 @@ def run_checks(root: Path, chapters: list[int] | None = None) -> dict:
             if not m:
                 if parsed.path.startswith('/') and parsed.path and parsed.path != '/':
                     slug = parsed.path.strip('/')
-                    if not (root/'content/zh'/f'{slug}.md').is_file() and not (root/'static'/slug).is_file():
+                    if not (root/'content/v2/zh'/f'{chapter_file(slug)}.md').is_file() and not (root/'static'/slug).is_file():
                         issue(errors, path, 'internal page or resource target', target, line)
                 continue
             number = int(m[1]); anchor = unquote(m[2]) if m[2] else None
