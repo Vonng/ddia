@@ -166,7 +166,7 @@ languages:
     label: English
     locale: en-US
     weight: 3
-    title: Designing Data-Intensive Applications
+    title: DDIA
     params:
       description: Chapter openings, summaries, and references from Designing Data-Intensive Applications.
       copyright: false
@@ -261,6 +261,7 @@ params:
 
   ui:
     preset: paper
+    language_suggest: false
     quick_links: [read, contribute]
     # Dark palette plus the theme menu (shorthand for { enable, show_menu }).
     dark_mode: true

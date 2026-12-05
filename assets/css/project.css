@@ -544,6 +544,10 @@
   margin-bottom: 0;
 }
 
+.td-nav-brand:lang(en) .td-nav-title {
+  display: block;
+}
+
 .ddia-book-hero .td-landing-status-dot {
   display: none;
 }
@@ -616,6 +620,38 @@
 }
 .ddia-chapters li a:hover {
   color: var(--td-blue);
+}
+
+.ddia-chapters:lang(en) .td-landing-card {
+  padding-inline: clamp(1rem, 1.5vw, 1.5rem);
+}
+.ddia-chapters:lang(en) h3 {
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  text-wrap: balance;
+}
+.ddia-chapters:lang(en) h3 a {
+  display: inline;
+}
+.ddia-chapters:lang(en) h3 a::after {
+  content: none;
+}
+.ddia-chapters:lang(en) li a {
+  text-wrap: balance;
+}
+@media (width < 68em) {
+  .ddia-chapters:lang(en) .td-landing-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (46em <= width < 68em) {
+  .ddia-chapters:lang(en) ol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.75rem;
+  }
+  .ddia-chapters:lang(en) li:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
 }
 
 .ddia-legal {
