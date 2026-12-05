@@ -1,0 +1,120 @@
+{{- /* Adapted from github.com/pgsty/oink v1.9.0, Apache-2.0 (licenses/oink/).
+       DDIA uses the reference-definition label grammar during URL discovery:
+       a footnote can begin with a paragraph that exceeds a Linux filename. */ -}}
+{{- /* RenderShortcodes leaves Markdown links as authored. Resolve each
+       candidate spelling once and leave the body intact if none change. */ -}}
+{{- $body := .body -}}
+{{- if not (or (strings.Contains $body "](") (strings.Contains $body "]:")) }}{{ return $body }}{{ end -}}
+{{- $optWs := `[ \t]*(?:\r?\n[ \t>]*)?` -}}
+{{- $bare := `(?:\\.|[^()\s\\]|\((?:\\.|[^()\s\\]|\((?:\\.|[^()\s\\])*\))*\))+` -}}
+{{- /* Most links need only the small, shared regexp. Discover deeper balanced
+       spellings only on pages with enough parentheses in the same word. */ -}}
+{{- if findRE `\(\S*\(\S*\(` $body 1 -}}
+  {{- with partial "content/markdown-nested-destinations.html" (dict "body" $body "ws" $optWs) -}}
+    {{- $bare = print . "|" $bare -}}
+  {{- end -}}
+{{- end -}}
+{{- $destination := print `(?:<((?:\\.|[^<>\n\\])+)>|(` $bare `))` -}}
+{{- $prefix := `(?:[ \t>]|(?:[-*+:]|[0-9]{1,9}[.)])[ \t]+)*` -}}
+{{- $label := `(?:\\[[:punct:]]|[^\[\]\\^\n])(?:\\[[:punct:]]|[^\[\]\\\n])*` -}}
+{{- $urls := newScratch -}}
+{{- $changed := false -}}
+{{- $missing := false -}}
+{{- $candidate := printf `(?m)(?:\]\(|^%s\[%s\]:)%s%s` $prefix $label $optWs $destination -}}
+{{- range findRESubmatch $candidate $body -}}
+  {{- $raw := or (index . 1) (index . 2) -}}
+  {{- if isset $urls.Values $raw }}{{ continue }}{{ end -}}
+  {{- $value := $raw -}}
+  {{- if strings.Contains $raw `\` }}{{ $value = replaceRE `\\([[:punct:]])` "$1" $raw }}{{ end -}}
+  {{- if not (hasPrefix $value "#") -}}
+    {{- $link := partial "content/site-link.html" (dict "page" $.page "value" $value "quiet" true) -}}
+    {{- $href := $link.href -}}
+    {{- if ne $value $href -}}
+      {{- $bare := $href -}}
+      {{- if strings.ContainsAny $href ` ()\` }}{{ $bare = partial "content/markdown-url.html" $href }}{{ end -}}
+      {{- $urls.Set $raw (dict "href" $href "bare" $bare) -}}
+      {{- $changed = true -}}
+      {{- continue -}}
+    {{- else if and (eq $link.state "missing") (not ($.page.OutputFormats.Get "html")) $.page.File -}}
+      {{- /* A candidate may still be code, an image or an unused definition. */ -}}
+      {{- if not $missing }}{{ $missing = newScratch }}{{ end -}}
+      {{- $missing.SetInMap "candidates" $raw $value -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $urls.Set $raw false -}}
+{{- end -}}
+{{- if $missing -}}
+  {{- /* Print and custom HTML formats can also own the body diagnostic. */ -}}
+  {{- range .page.OutputFormats -}}
+    {{- if or .Format.IsHTML (eq .MediaType.Type "text/html") }}{{ $missing = false }}{{ break }}{{ end -}}
+  {{- end -}}
+  {{- $policy := .page.Site.Params.links -}}
+  {{- if and (reflect.IsMap $policy) (eq $policy.missing "ignore") }}{{ $missing = false }}{{ end -}}
+{{- end -}}
+{{- if not (or $changed $missing) }}{{ return $body }}{{ end -}}
+
+{{- /* Only leading definitions belong to a paragraph. Keep their original
+       delimiters and any continuation lines around the destination. */ -}}
+{{- $ws := `(?:[ \t]*\r?\n[ \t>]*|[ \t]+)` -}}
+{{- $title := `(?:"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\((?:\\[\s\S]|[^()\\])*\))` -}}
+{{- $definition := "" -}}
+{{- if strings.Contains $body "]:" -}}
+  {{- $definition = printf `(?m)^(%s\[(%s)\]:%s)%s((?:%s%s)?[ \t]*\r?(?:\n|$))` $prefix $label $optWs $destination $ws $title -}}
+{{- end -}}
+{{- $references := newScratch -}}
+{{- $checkRefs := and $missing (strings.Contains $body "]:") -}}
+{{- $blocks := partial "content/markdown-blocks.html" (dict "body" $body "checkRefs" $checkRefs "definition" $definition) -}}
+{{- $parts := $blocks -}}
+{{- $deferred := false -}}
+{{- if $definition -}}
+  {{- $parts = slice -}}
+  {{- range $blocks -}}
+    {{- if not (reflect.IsMap .) }}{{ $parts = $parts | append . }}{{ continue }}{{ end -}}
+    {{- $prose := .prose -}}
+    {{- if strings.Contains $prose "]:" -}}
+      {{- range findRESubmatch $definition $prose -}}
+        {{- $match := index . 0 -}}
+        {{- if not (hasPrefix $prose $match) }}{{ break }}{{ end -}}
+        {{- $prose = strings.TrimPrefix $match $prose -}}
+        {{- $name := lower (strings.TrimSpace (replaceRE `[[:space:]]+` " " (index . 2))) -}}
+        {{- $raw := or (index . 3) (index . 4) -}}
+        {{- if not ($references.Get $name) }}{{ $references.Set $name $raw }}{{ end -}}
+        {{- $url := $urls.Get $raw -}}
+        {{- if $url -}}
+          {{- $deferred = true -}}{{- /* An image can use this definition later in the document. */ -}}
+          {{- $url = cond (index . 3) (printf "<%s>" $url.href) $url.bare -}}
+          {{- $parts = $parts | append (dict "label" $name "original" $match "replacement" (print (index . 1) $url (index . 5))) -}}
+        {{- else -}}
+          {{- $parts = $parts | append $match -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if $prose }}{{ $parts = $parts | append (dict "prose" $prose) }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $inline := print `^\(` $optWs `(?:` $destination `(?:` $ws $title `)?)?` $optWs `\)` -}}
+{{- $images := newScratch -}}
+{{- $rendered := slice -}}
+{{- range $parts -}}
+  {{- $part := . -}}
+  {{- if and (reflect.IsMap .) .prose -}}
+    {{- $part = .prose -}}
+    {{- if or (strings.Contains $part "](") (and $deferred (strings.Contains $part "![")) (and $checkRefs (strings.Contains $part "[")) -}}
+      {{- $part = partial "content/markdown-inline-links.html" (dict "prose" $part "pattern" $inline "urls" $urls "references" $references "images" $images "missing" $missing) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $rendered = $rendered | append $part -}}
+{{- end -}}
+{{- with $missing -}}
+  {{- range $value, $_ := .Get "used" -}}
+    {{- $_ := partial "content/missing-link.html" (dict "page" $.page "value" $value "where" $.page.File.Path) -}}
+  {{- end -}}
+  {{- if not $changed }}{{ return $body }}{{ end -}}
+{{- end -}}
+{{- if not $deferred }}{{ return (delimit $rendered "") }}{{ end -}}
+{{- $out := slice -}}
+{{- range $rendered -}}
+  {{- if reflect.IsMap . }}{{ $out = $out | append (cond ($images.Get .label) .original .replacement) }}{{ else }}{{ $out = $out | append . }}{{ end -}}
+{{- end -}}
+{{- return (delimit $out "") -}}
