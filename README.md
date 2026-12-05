@@ -8,9 +8,9 @@
 
 **译者**：[冯若航](https://vonng.com) / [Vonng](https://github.com/Vonng) (rh@vonng.com) [Pigsty](https://pgsty.com) 创始人，[活跃](https://committers.top/china)[开源贡献者](https://gitstar-ranking.com/Vonng)，PostgreSQL Hacker。开源 RDS PG 发行版 [Pigsty](https://pigsty.cc/zh/) 与公众号《[老冯云数](https://mp.weixin.qq.com/s/p4Ys10ZdEDAuqNAiRmcnIQ)》作者，[数据库老司机](https://pigsty.cc/zh/blog/db)，[云计算泥石流](https://pigsty.cc/zh/blog/cloud)，曾于阿里，苹果，探探担任架构师与DBA。
 
-**校订**： [@yingang](https://github.com/yingang) ｜ [**繁體中文**](content/tw/_index.md) by [@afunTW](https://github.com/afunTW) ｜ [完整贡献者列表](https://ddia.vonng.com/contrib/)
+**校订**： [@yingang](https://github.com/yingang) ｜ [**繁體中文**](content/v2/tw/_index.md) by [@afunTW](https://github.com/afunTW) ｜ [完整贡献者列表](https://ddia.vonng.com/contrib/)
 
-**阅读**：访问 [https://ddia.vonng.com](https://ddia.vonng.com) 阅读本书在线版本，或使用 [Hugo](https://gohugo.io/documentation/) / [OINK 1.5.1](https://oink.pgsty.com/) 主题自行构建。在线版支持稳定图表编号与交叉引用、顺序阅读、整书打印、Markdown / `llms.txt` 输出和 EPUB 导出。
+**阅读**：访问 [https://ddia.vonng.com](https://ddia.vonng.com) 阅读本书在线版本，或使用 [Hugo](https://gohugo.io/documentation/) / [OINK 1.9.0](https://oink.pgsty.com/) 主题自行构建。在线版支持稳定图表编号与交叉引用、顺序阅读、整书打印、Markdown / `llms.txt` 输出和 EPUB 导出。
 
 > [!NOTE]
 > [**DDIA 第二版**](https://ddia.vonng.com) 十四章译文均已上线并持续校订，欢迎阅览并提出宝贵意见！[点击此处阅览第一版](https://ddia.vonng.com/v1)。
@@ -18,15 +18,30 @@
 
 ---------
 
+## 在线阅读
+
+| 版次 | 简体中文 | 繁體中文 | English |
+| --- | --- | --- | --- |
+| 第二版（14 章） | [正文](https://ddia.vonng.com/) | [正文](https://ddia.vonng.com/tw/) | [英文节选](https://ddia.vonng.com/en/) |
+| 第一版（12 章） | [正文](https://ddia.vonng.com/v1/) | [正文](https://ddia.vonng.com/v1/tw/) | [英文节选](https://ddia.vonng.com/v1/en/) |
+
+简繁两种中文均可阅读全文。英文逐章收录开头、摘要、章末小结与参考文献，并链接到 O’Reilly 原书。版本菜单按主题切换，例如第一版第 5 章《复制》对应第二版第 6 章。第一版末章在第二版分写为两章，两版目录均有对照链接。旧书签 `/v1_tw/` 及其章节地址继续可用。
+
 ## 本地开发
 
-`make dev` 使用 `~/pgsty/oink` 的当前工作树，要求 Hugo Extended 0.168.0。
+本书使用 Hugo Extended 0.171 和 OINK 1.9.0，一次构建发布两个版次、三种语言。出版稿放在 `content/{v1,v2}/{zh,tw,en}/`。同一主题共用文件名，各版通过 `slug` 保留原章号网址。第二版英文校译底稿单独保存在 `reference/v2/en/`。
+
+`make dev` 使用 `~/pgsty/oink` 的当前工作树，与发布构建一样使用支持原生版本的 Hugo。
 
 可用 `make dev OINK_LOCAL=/path/to/oink PORT=1314` 指定主题目录和端口。
 开发入口禁用 Go/Hugo workspace，并绕过 OINK 的 vendor 副本；`make build`、
 `make check` 和已有的生产预览入口使用 `go.mod` 中固定的版本。
 
 `make check-local` 对当前主题执行严格检查。
+
+`make translate` 用 OpenCC 和已校订的词条规则从简体稿生成第二版繁体稿。`make translate-check` 逐文件比对生成结果。第一版繁体沿用独立校订的归档稿。
+
+`bin/doc` 在 3001 端口预览仓库固定版本的 Hugo 主题。Cloudflare Pages 从 `main` 构建，生产与预览环境均设置 `HUGO_VERSION=0.171.0`，构建命令为 `hugo --gc --minify`。
 
 ## 译序
 
