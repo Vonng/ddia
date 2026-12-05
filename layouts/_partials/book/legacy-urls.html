@@ -1,0 +1,21 @@
+{{- /* Static hosts without redirect rules need a document at each old HTML
+       address, including the separate whole-book print view. */ -}}
+{{- $site := .Site -}}
+{{- range $page := $site.Pages -}}
+  {{- with .OutputFormats.Get "rss" -}}
+    {{- partial "book/legacy-file.html" (dict "page" $page "output" . "text" (partial "content/rss.html" $page)) -}}
+  {{- end -}}
+{{- end -}}
+{{- /* Hugo now places the default-language v1 sitemap at /v1/zh/sitemap.xml. */ -}}
+{{- range .AllTranslations -}}
+  {{- $oldDir := index (dict "zh" "v1" "tw" "v1_tw") .Language.Lang -}}
+  {{- if $oldDir -}}
+    {{- with .Site.GetPage "/_sitemap" -}}
+      {{- with .OutputFormats.Get "sitemap" -}}
+        {{- $index := printf `<?xml version="1.0" encoding="utf-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>%s</loc></sitemap></sitemapindex>` (.Permalink | transform.XMLEscape) -}}
+        {{- $file := resources.FromString (path.Join $oldDir "sitemap.xml") $index -}}
+        {{- $publish := $file.RelPermalink -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

@@ -1,0 +1,26 @@
+{{- /* Emit Markdown so HTML, screen readers and Markdown exports share the same directory. */ -}}
+{{- $pages := .Page.Site.RegularPages.ByWeight -}}
+{{- $inPart := eq .Page.Params.book_kind "part" -}}
+{{- $english := eq .Page.Language.Lang "en" -}}
+{{- $parts := where $pages "Params.book_kind" "part" -}}
+{{- if $inPart }}{{ $parts = slice .Page }}{{ end -}}
+{{- range $parts -}}
+  {{- $chapters := where $pages "Params.book_part" .Params.book_number -}}
+  {{- if not $inPart -}}
+    {{- printf "\n## %s · %s {#part-%s}\n\n" .Params.book_number .Title (lower .Params.book_number) | safeHTML -}}
+  {{- end -}}
+  {{- if $english -}}
+    {{- print "| Chapter | 简体中文 | 繁體中文 |\n| --- | --- | --- |\n" | safeHTML -}}
+    {{- range $chapters -}}
+      {{- printf "| %s. [%s](%s) " .Params.book_number .Title (.OutputFormats.Get "html").RelPermalink | safeHTML -}}
+      {{- range .Translations -}}
+        {{- printf "| [%s](%s) " .Title (printf "/%s/%s/" .Language.Lang .Slug) | safeHTML -}}
+      {{- end -}}
+      {{- print "|\n" | safeHTML -}}
+    {{- end -}}
+  {{- else -}}
+    {{- range $chapters -}}
+      {{- printf "%s. [%s](%s)\n" .Params.book_number .Title (.OutputFormats.Get "html").RelPermalink | safeHTML -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

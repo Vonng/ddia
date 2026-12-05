@@ -1,0 +1,17 @@
+{{- $pages := .page.Site.RegularPages.ByWeight -}}
+<section id="{{ .id }}" class="td-landing-section ddia-chapters" aria-labelledby="{{ .id }}-title">
+  <div class="td-site-container">
+    {{ partial "landing/heading.html" . }}
+    <div class="td-landing-card-grid" style="--td-columns: 3">
+      {{ range where $pages "Params.book_kind" "part" -}}
+        {{ $chapters := where $pages "Params.book_part" .Params.book_number }}
+        <section class="td-landing-card">
+          <h3><a href="{{ .RelPermalink }}"><span class="td-book-number">{{ .Params.book_number }}</span> {{ .Title }}</a></h3>
+          <ol start="{{ (index $chapters 0).Params.book_number }}">
+            {{ range $chapters }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}
+          </ol>
+        </section>
+      {{ end }}
+    </div>
+  </div>
+</section>

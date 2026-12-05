@@ -1,1 +1,3 @@
-{{- partial "book/llms-index.txt" . -}}
+{{- $text := partial "book/llms-index.txt" . -}}
+{{- partial "book/legacy-file.html" (dict "page" . "output" (.OutputFormats.Get "llms") "text" $text) -}}
+{{- $text -}}

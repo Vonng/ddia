@@ -1,0 +1,6 @@
+/v1_tw     /v1/tw/       301
+/v1_tw/*   /v1/tw/:splat 301
+/v1/sitemap.xml /v1/zh/sitemap.xml 301
+# The default edition is served at the root until a newer edition takes its place.
+/v2        /        302
+/v2/*      /:splat  302

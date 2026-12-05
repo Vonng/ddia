@@ -1,0 +1,14 @@
+{{- /* Keep versioned links usable on plain static hosts and in Hugo preview. */ -}}
+{{- $root := (.home.OutputFormats.Get "html").RelPermalink -}}
+{{- $pages := .home.Site.Pages -}}
+{{- with .home.Site.GetPage "/404" }}{{ $pages = $pages | append . }}{{ end -}}
+{{- range $page := $pages -}}
+  {{- range $page.OutputFormats -}}
+    {{- if ne .MediaType.Type "text/html" }}{{ continue }}{{ end -}}
+    {{- $name := strings.TrimPrefix $root .RelPermalink -}}
+    {{- if or (not $name) (hasSuffix $name "/") }}{{ $name = path.Join $name "index.html" }}{{ end -}}
+    {{- $html := partial "content/redirect-document.html" (dict "page" $page "target" . "href" .RelPermalink "title" $page.Title "noindex" true) -}}
+    {{- $file := resources.FromString (path.Join $.directory $name) (string $html) -}}
+    {{- $publish := $file.RelPermalink -}}
+  {{- end -}}
+{{- end -}}

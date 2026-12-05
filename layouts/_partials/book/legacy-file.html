@@ -1,0 +1,7 @@
+{{- /* Keep the old machine-readable URLs usable on static file hosts. */ -}}
+{{- if and (eq .page.Site.Version.Name "v1") (eq .page.Language.Lang "tw") -}}
+  {{- $root := (.page.Site.Home.OutputFormats.Get "html").RelPermalink -}}
+  {{- $name := strings.TrimPrefix $root .output.RelPermalink -}}
+  {{- $file := resources.FromString (path.Join "v1_tw" $name) (string .text) -}}
+  {{- $publish := $file.RelPermalink -}}
+{{- end -}}

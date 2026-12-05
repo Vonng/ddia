@@ -544,6 +544,13 @@
   margin-bottom: 0;
 }
 
+.ddia-book-hero .td-landing-status-dot {
+  display: none;
+}
+.ddia-book-hero .td-landing-hero__title {
+  text-wrap: balance;
+}
+
 .ddia-chapters {
   background: color-mix(in srgb, var(--bs-secondary-bg) 46%, transparent);
 }
@@ -580,16 +587,13 @@
 .ddia-chapters .td-landing-card h3 a:hover::after, .ddia-chapters .td-landing-card .h3 a:hover::after {
   transform: translateX(3px);
 }
-.ddia-chapters .td-landing-card__description {
-  width: 100%;
-  font-size: 0.9rem;
-}
 .ddia-chapters ol {
+  align-self: stretch;
   margin: 0;
   padding: 0 0 0 1.65rem;
 }
 .ddia-chapters li {
-  padding: 0.72rem 0 0.72rem 0.15rem;
+  padding-inline-start: 0.15rem;
   border-bottom: 1px solid color-mix(in srgb, var(--td-line) 72%, transparent);
   color: var(--td-muted);
   font-family: var(--td-meta-font-family);
@@ -604,6 +608,8 @@
   font-weight: 800;
 }
 .ddia-chapters li a {
+  display: block;
+  padding-block: 0.72rem;
   color: var(--td-ink);
   font-family: var(--td-ui-font-family);
   font-weight: 650;

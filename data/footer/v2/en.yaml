@@ -1,0 +1,14 @@
+brand:
+  name: Designing Data-Intensive Applications
+  slogan: Second edition · Martin Kleppmann and Chris Riccomini
+columns:
+  - title: Read
+    links:
+      - {label: Chapter directory, url: toc/}
+      - {label: First chapter, url: ch1/}
+      - {label: Print the excerpts, url: _print/}
+  - title: Original edition
+    links:
+      - {label: O’Reilly Media, url: 'https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/', external: true}
+      - {label: Martin Kleppmann, url: 'https://martin.kleppmann.com/', external: true}
+      - {label: Chris Riccomini, url: 'https://cnr.sh/', external: true}

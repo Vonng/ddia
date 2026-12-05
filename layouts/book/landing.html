@@ -1,10 +1,18 @@
 {{ define "main" -}}
-{{- /* Book home page with `layout: landing`: render data/home/<lang>.yaml through
-       the OINK landing renderer (mirrors the theme's layouts/index.html, which
-       the `type: book` + `layout: landing` lookup would otherwise bypass). */ -}}
-{{- $home := partial "landing/home-data.html" . -}}
-{{- if and $home (not (isset $home "sections")) -}}
-  {{- errorf "data/home: sections is required; list the section keys in render order" -}}
+{{- with partial "landing/home-data.html" . -}}
+  {{- partial "landing/render.html" (dict "page" $ "data" .) -}}
+{{- else -}}
+  <div class="td-content">
+    {{ partial "page-title.html" . }}
+    {{ with .Description }}<p class="lead">{{ . }}</p>{{ end }}
+    {{ partial "content/render.html" . }}
+  </div>
 {{- end -}}
-{{- partial "landing/render.html" (dict "page" . "data" $home) -}}
+{{- if .Site.Version.IsDefault -}}
+  {{- $directory := path.Join .Site.Version.Name .Site.LanguagePrefix -}}
+  {{- partial "book/redirect-pages.html" (dict "home" . "directory" $directory) -}}
+{{- else if and (eq .Site.Version.Name "v1") (eq .Language.Lang "tw") -}}
+  {{- partial "book/redirect-pages.html" (dict "home" . "directory" "v1_tw") -}}
+  {{- partial "book/legacy-urls.html" . -}}
+{{- end -}}
 {{- end }}

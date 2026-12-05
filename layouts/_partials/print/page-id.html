@@ -1,0 +1,6 @@
+{{- /* Existing print bookmarks use the MD5 of the original numbered filename. */ -}}
+{{- if eq .Params.book_kind "chapter" -}}
+  {{- return (printf "pg-%s" (md5 (printf "ch%s.md" (string .Params.book_number)))) -}}
+{{- end -}}
+{{- with .File }}{{ return (printf "pg-%s" .UniqueID) }}{{ end -}}
+{{- return (printf "pg-%s" (.Path | anchorize)) -}}

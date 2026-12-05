@@ -29,3 +29,35 @@
   };
 })();
 </script>
+
+{{- if and (eq .Site.Version.Name "v1") (eq .Language.Lang "tw") -}}
+{{- /* OINK derives code IDs from a chapter URL. Old links can also land
+       directly on the new print document through an HTTP redirect. */ -}}
+{{- $hashes := dict -}}
+{{- range .Site.RegularPages -}}
+  {{- $url := (.OutputFormats.Get "html").RelPermalink -}}
+  {{- $old := replace $url "/v1/tw/" "/v1_tw/" -}}
+  {{- $hashes = merge $hashes (dict (printf "%.8s" (md5 $old)) (printf "%.8s" (md5 $url))) -}}
+{{- end -}}
+<script>
+(() => {
+  const chapterHashes = {{ $hashes }};
+  function restoreBookmark() {
+    const oldID = location.hash.slice(1);
+    if (!oldID.startsWith('td-code-') && !oldID.startsWith('m-v1_tw')) return;
+    if (document.getElementById(oldID)) return;
+    const id = oldID.replace(/^m-v1_tw/, 'm-v1tw').replace(
+      /^td-code-([a-f0-9]{8})-/,
+      (prefix, hash) => chapterHashes[hash] ? 'td-code-' + chapterHashes[hash] + '-' : prefix
+    );
+    const target = document.getElementById(id);
+    if (target) {
+      history.replaceState(history.state, '', location.pathname + location.search + '#' + id);
+      target.scrollIntoView();
+    }
+  }
+  window.addEventListener('DOMContentLoaded', restoreBookmark);
+  window.addEventListener('hashchange', restoreBookmark);
+})();
+</script>
+{{- end -}}

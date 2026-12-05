@@ -1,0 +1,18 @@
+sections:
+  - hero
+  - {type: cards, key: chapters, partial: landing/sections/ddia-chapters.html}
+
+hero:
+  class: ddia-book-hero
+  eyebrow: DDIA · First edition
+  title: Designing **Data‑Intensive** Applications
+  title_size: 3.65rem
+  lead: Chapter openings, summaries, and references from the book by Martin Kleppmann.
+  image: {light: title-v1.jpg, dark: title-v1.jpg, alt: "First-edition cover of Designing Data-Intensive Applications"}
+  actions:
+    - {label: Browse chapters, url: toc/, style: primary, icon: fa-solid fa-list}
+    - {label: Start reading, url: ch1/, style: ghost, icon: fa-solid fa-book-open}
+  detail: {label: Full edition at O’Reilly, url: 'https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/', external: true, icon: fa-solid fa-book}
+
+chapters:
+  title: Contents

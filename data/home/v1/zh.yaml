@@ -1,0 +1,52 @@
+sections:
+  - hero
+  - { type: cards, key: chapters, partial: landing/sections/ddia-chapters.html }
+  - faq
+
+hero:
+  class: ddia-book-hero
+  eyebrow: DDIA · 第一版中文翻译
+  title: 设计**数据密集型**应用
+  title_size: 4.45rem
+  lead: 完整保留第一版中文译文，沿着可靠性、分布式数据与派生数据三条主线理解现代数据系统。
+  note: Martin Kleppmann 著 · 冯若航等译
+  image:
+    light: title-v1.jpg
+    dark: title-v1.jpg
+    alt: 《设计数据密集型应用》第一版英文原书封面
+  actions:
+    - label: 查看完整目录
+      url: toc/
+      icon: fa-solid fa-list
+      style: primary
+    - label: 从序言开始
+      url: preface/
+      icon: fa-solid fa-book-open
+      style: ghost
+    - label: 整书打印
+      url: _print/
+      icon: fa-solid fa-print
+      style: ghost
+
+chapters:
+  title: 本版目录
+
+faq:
+  eyebrow: 阅读之前
+  title: 关于第一版与第二版
+  items:
+    - question: 为什么仍然保留第一版？
+      answer: 第一版拥有不同的章节组织，许多文章、课程与讨论仍引用其中的章节编号。完整保留第一版，便于继续阅读旧链接并与第二版进行对照。
+      open: true
+    - question: 如何切换到第二版？
+      answer: 版本菜单按主题对齐两版章节。语言菜单可在本章的简体、繁体和英文节选之间切换。
+    - question: 这份译文可以公开发行或用于商业用途吗？
+      answer: 不可以。本译文仅供学习研究参考，不得公开传播发行或用于商业用途；请购买正版支持作者与出版社。
+      url: https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/
+      link_label: 查看 O'Reilly 原版
+      external: true
+    - question: 如何提交勘误？
+      answer: 可使用页面右侧的编辑与问题入口，或直接前往 GitHub 提交 Issue 或 Pull Request。
+      url: https://github.com/Vonng/ddia/issues
+      link_label: 提交问题
+      external: true
