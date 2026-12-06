@@ -881,7 +881,7 @@ various reasons why this could happen:
 * Many programming language runtimes (such as the Java Virtual Machine) have a *garbage collector*
  (GC) that occasionally needs to stop all running threads. In the past, such *“stop-the-world” GC
  pauses* would sometimes last for several minutes [^75]!
- With modern GC algorithms this is less of a problem, but GC pauses can still be noticable (see
+ With modern GC algorithms this is less of a problem, but GC pauses can still be noticeable (see
  [“Limiting the impact of garbage collection”](/en/ch9#sec_distributed_gc_impact)).
 * In virtualized environments, a virtual machine can be *suspended* (pausing the execution of all
  processes and saving the contents of memory to disk) and *resumed* (restoring the contents of
@@ -1595,7 +1595,7 @@ Application-level
  communication library called Flow. Flow provides a point for developers to inject a deterministic
  network simulation into the system [^132].
  Similarly, TigerBeetle is an online transaction processing (OLTP) database with first-class DST
- support. The system’s state is modeled as a state machine, with all mutations occuring within a
+ support. The system’s state is modeled as a state machine, with all mutations occurring within a
  single event loop. When combined with mock deterministic primitives such as clocks, such an
  architecture is able to run deterministically [^133].
 
