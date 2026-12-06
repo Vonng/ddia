@@ -80,7 +80,7 @@ needs to be sharded, and there are two methods:
  records still requires reading from multiple shards).
 
 Finally, we discussed techniques for routing queries to the appropriate shard, and how a
-coordination service is often used to keep track of the assigment of shards to nodes.
+coordination service is often used to keep track of the assignment of shards to nodes.
 
 By design, every shard operates mostly independently—that’s what allows a sharded database to scale
 to multiple machines. However, operations that need to write to several shards can be problematic:

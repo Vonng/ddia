@@ -1478,7 +1478,7 @@ that is added later.
 
 A similarity between event sourcing and a star schema fact table, as discussed in
 [“Stars and Snowflakes: Schemas for Analytics”](/en/ch3#sec_datamodels_analytics), is that both are collections of events that happened in the past.
-However, rows in a fact table all have the same set of columns, wheras in event sourcing there may
+However, rows in a fact table all have the same set of columns, whereas in event sourcing there may
 be many different event types, each with different properties. Moreover, a fact table is an
 unordered collection, while in event sourcing the order of events is important: if a booking is
 first made and then cancelled, processing those events in the wrong order would not make sense.
