@@ -738,8 +738,8 @@ an equally powerful use of graphs is to provide a consistent way of storing comp
 types of objects in a single database. For example:
 
 * Facebook maintains a single graph with many different types of vertices and edges: vertices
- represent people, locations, events, checkins, and comments made by users; edges indicate which
- people are friends with each other, which checkin happened in which location, who commented on
+ represent people, locations, events, check-ins, and comments made by users; edges indicate which
+ people are friends with each other, which check-in happened in which location, who commented on
  which post, who attended which event, and so on [^33].
 * Knowledge graphs are used by search engines to record facts about entities that often occur in
  search queries, such as organizations, people, and places [^34].
@@ -861,7 +861,7 @@ and later developed into an open standard as *openCypher* [^38]. Besides Neo4j, 
 Amazon Neptune, Apache AGE (with storage in PostgreSQL), and others. It is named after a character
 in the movie *The Matrix* and is not related to ciphers in cryptography [^39].
 
-[Example 3-4](/en/ch3#fig_cypher_create) shows the Cypher query to insert the lefthand portion of
+[Example 3-4](/en/ch3#fig_cypher_create) shows the Cypher query to insert the left-hand portion of
 [Figure 3-6](/en/ch3#fig_datamodels_graph) into a graph database. The rest of the graph can be added similarly. Each
 vertex is given a symbolic name like `usa` or `idaho`. That name is not stored in the database, but
 only used internally within the query to create edges between the vertices, using an arrow notation:
@@ -1283,8 +1283,8 @@ The content of a virtual table is defined by the part of the rule after the `:-`
 try to find rows that match a certain pattern in the tables. For example, `person(PersonID, PName)`
 matches the row `person(100, "Lucy")`, with the variable `PersonID` bound to the value `100` and the
 variable `PName` bound to the value `"Lucy"`. A rule applies if the system can find a match for
-*all* patterns on the righthand side of the `:-` operator. When the rule applies, it’s as though the
-lefthand side of the `:-` was added to the database (with variables replaced by the values they matched).
+*all* patterns on the right-hand side of the `:-` operator. When the rule applies, it’s as though the
+left-hand side of the `:-` was added to the database (with variables replaced by the values they matched).
 
 One possible way of applying the rules is thus (and as illustrated in [Figure 3-7](/en/ch3#fig_datalog_naive)):
 

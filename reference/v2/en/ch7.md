@@ -446,7 +446,7 @@ is perhaps the user ID of the celebrity, or the ID of the action that people are
 
 In such situations, a more flexible sharding policy is required [^25] [^26].
 A system that defines shards based on ranges of keys (or ranges of hashes) makes it possible to put
-an individual hot key in a shard by its own, and perhaps even assigning it a dedicated machine [^27].
+an individual hot key in a shard by itself, and perhaps even assign it a dedicated machine [^27].
 
 It’s also possible to compensate for skew at the application level. For example, if one key is known
 to be very hot, a simple technique is to add a random number to the beginning or end of the key.
@@ -738,7 +738,7 @@ needs to be sharded, and there are two methods:
  records still requires reading from multiple shards).
 
 Finally, we discussed techniques for routing queries to the appropriate shard, and how a
-coordination service is often used to keep track of the assigment of shards to nodes.
+coordination service is often used to keep track of the assignment of shards to nodes.
 
 By design, every shard operates mostly independently—that’s what allows a sharded database to scale
 to multiple machines. However, operations that need to write to several shards can be problematic:

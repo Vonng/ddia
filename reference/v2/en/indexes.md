@@ -1028,7 +1028,7 @@ breadcrumbs: false
 - Elm (programming language), [End-to-end event streams](/en/ch13#id349)
 - ELT (extract-load-transform), [Data Warehousing](/en/ch1#sec_introduction_dwh)
   - relation to batch processing, [Extract--Transform--Load (ETL)](/en/ch11#sec_batch_etl_usage)
-- embarassingly parallel (algorithms)
+- embarrassingly parallel (algorithms)
   - ETL (see ETL (extract-transform-load))
   - MapReduce, [MapReduce](/en/ch11#sec_batch_mapreduce)
     - (see also MapReduce)

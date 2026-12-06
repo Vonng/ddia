@@ -11,7 +11,7 @@ The first five chapters go through the fundamental ideas that apply to all data 
 
 1. [Chapter 1](/en/ch1) introduces the tradeoffs that data systems must make, such as the balance between consistency and availability, and how these tradeoffs affect system design.
 
-2. [Chater 2](/en/ch2) discusses the nonfunctional requirements of data systems, such as availability, consistency, and latency. And how we can try to achieve these goals.
+2. [Chapter 2](/en/ch2) discusses the nonfunctional requirements of data systems, such as availability, consistency, and latency, and how we can try to achieve these goals.
 
 3. [Chapter 3](/en/ch3) compares several different data models and query languages—the most visible distinguishing factor between databases from a developer’s point of view. We will see how different models are appropriate to different situations.
 

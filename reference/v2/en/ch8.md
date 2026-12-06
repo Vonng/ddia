@@ -2001,7 +2001,7 @@ which the coordinator can ask the participant to prepare, commit, or abort.
 The transaction coordinator implements the XA API. The standard does not specify how it should be
 implemented, but in practice the coordinator is often simply a library that is loaded into the same
 process as the application issuing the transaction (not a separate service). It keeps track of the
-participants in a transaction, collects partipants’ responses after asking them to prepare (via a
+participants in a transaction, collects participants’ responses after asking them to prepare (via a
 callback into the driver), and uses a log on the local disk to keep track of the commit/abort
 decision for each transaction.
 
