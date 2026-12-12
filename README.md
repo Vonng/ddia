@@ -6,11 +6,11 @@
 
 **作者**：[Martin Kleppmann](https://martin.kleppmann.com) 与 Chris Riccomini 合著[《Designing Data-Intensive Applications 2nd Edition》](https://learning.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/ch01.html)。Martin Kleppmann 是英国剑桥大学分布式系统研究员，演讲者，博主和开源贡献者，软件工程师和企业家，曾在 LinkedIn 和 Rapportive 负责数据基础架构。
 
-**译者**：[冯若航](https://vonng.com) / [Vonng](https://github.com/Vonng) (rh@vonng.com) [Pigsty](https://pgsty.com) 创始人，[活跃](https://committers.top/china)[开源贡献者](https://gitstar-ranking.com/Vonng)，PostgreSQL Hacker。开源 RDS PG 发行版 [Pigsty](https://pigsty.cc/zh/) 与公众号《[老冯云数](https://mp.weixin.qq.com/s/p4Ys10ZdEDAuqNAiRmcnIQ)》作者，[数据库老司机](https://pigsty.cc/zh/blog/db)，[云计算泥石流](https://pigsty.cc/zh/blog/cloud)，曾于阿里，苹果，探探担任架构师与DBA。
+**译者**：[冯若航](https://vonng.com) / [Vonng](https://github.com/Vonng) (rh@vonng.com) [Pigsty](https://pgsty.com) 创始人，[活跃](https://www.star-history.com/vonng)[开源贡献者](https://gitstar-ranking.com/Vonng)，PostgreSQL Hacker。开源 RDS PG 发行版 [Pigsty](https://pigsty.cc/zh/) 与公众号《[老冯云数](https://mp.weixin.qq.com/s/p4Ys10ZdEDAuqNAiRmcnIQ)》作者，[数据库老司机](https://pigsty.cc/zh/blog/db)，[云计算泥石流](https://pigsty.cc/zh/blog/cloud)，曾于阿里，苹果，探探担任架构师与DBA。
 
 **校订**： [@yingang](https://github.com/yingang) ｜ [**繁體中文**](content/v2/tw/_index.md) by [@afunTW](https://github.com/afunTW) ｜ [完整贡献者列表](https://ddia.vonng.com/contrib/)
 
-**阅读**：访问 [https://ddia.vonng.com](https://ddia.vonng.com) 阅读本书在线版本，或使用 [Hugo](https://gohugo.io/documentation/) / [OINK 1.9.0](https://oink.pgsty.com/) 主题自行构建。在线版支持稳定图表编号与交叉引用、顺序阅读、整书打印、Markdown / `llms.txt` 输出和 EPUB 导出。
+**阅读**：访问 [https://ddia.vonng.com](https://ddia.vonng.com) 阅读本书在线版本，或使用 [Hugo](https://gohugo.io/documentation/) / [OINK 1.9.1](https://oink.pgsty.com/) 主题自行构建。在线版支持稳定图表编号与交叉引用、顺序阅读、整书打印、Markdown / `llms.txt` 输出和 EPUB 导出。
 
 > [!NOTE]
 > [**DDIA 第二版**](https://ddia.vonng.com) 十四章译文均已上线并持续校订，欢迎阅览并提出宝贵意见！[点击此处阅览第一版](https://ddia.vonng.com/v1)。
@@ -29,7 +29,7 @@
 
 ## 本地开发
 
-本书使用 Hugo Extended 0.171 和 OINK 1.9.0，一次构建发布两个版次、三种语言。出版稿放在 `content/{v1,v2}/{zh,tw,en}/`。同一主题共用文件名，各版通过 `slug` 保留原章号网址。第二版英文校译底稿单独保存在 `reference/v2/en/`。
+本书使用 Hugo Extended 0.171 和 OINK 1.9.1，一次构建发布两个版次、三种语言。出版稿放在 `content/{v1,v2}/{zh,tw,en}/`。同一主题共用文件名，各版通过 `slug` 保留原章号网址。第二版英文校译底稿单独保存在 `reference/v2/en/`。
 
 `make dev` 使用 `~/pgsty/oink` 的当前工作树，与发布构建一样使用支持原生版本的 Hugo。
 
