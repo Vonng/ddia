@@ -60,7 +60,7 @@ people:
       external: true
     - role_label: 译者
       title: 冯若航 / Vonng
-      meta: '[个人主页](https://vonng.com) · [GitHub](https://github.com/Vonng) · [Pigsty](https://pgsty.com) · [开源贡献](https://committers.top/china) · [老冯云数](https://mp.weixin.qq.com/s/p4Ys10ZdEDAuqNAiRmcnIQ)'
+      meta: '[个人主页](https://vonng.com) · [GitHub](https://github.com/Vonng) · [Pigsty](https://pgsty.com) · [开源贡献](https://www.star-history.com/vonng) · [老冯云数](https://mp.weixin.qq.com/s/p4Ys10ZdEDAuqNAiRmcnIQ)'
       image: 'https://github.com/Vonng.png?size=320'
       alt: 带有 Vonng 标识的冯若航头像
       desc: Pigsty 创始人、活跃开源贡献者与 PostgreSQL Hacker；《老冯云数》作者，长期写作数据库与云计算，也曾在阿里、苹果与探探担任架构师及 DBA。
