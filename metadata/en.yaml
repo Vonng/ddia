@@ -1,0 +1,12 @@
+title:
+  - type: main
+    text: Designing Data-Intensive Applications
+  - type: subtitle
+    text: The Big Ideas Behind Reliable, Scalable, and Maintainable Systems
+
+creator:
+  - role: author
+    name: Martin Kleppmann
+
+rights:  Creative Commons Non-Commercial Share Alike 3.0
+language: en

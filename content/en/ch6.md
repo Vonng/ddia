@@ -1,5 +1,5 @@
 ---
-linktitle: "6. Partitioning"
+title: "6. Partitioning"
 linkTitle: "6. Partitioning"
 weight: 206
 breadcrumbs: false

@@ -1,51 +1,91 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-# Set the directory containing Markdown files
-SCRIPT_DIR=$(dirname "$0")
-INPUT_DIR=$(cd "$(dirname "$SCRIPT_DIR")" && pwd)
-OUTPUT_DIR="$INPUT_DIR/output"
+# Build EPUB books from the Hugo content.
+# Usage: bin/epub [lang...]   (lang: zh, tw, en; default: all)
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+ROOT_DIR=$(dirname "$SCRIPT_DIR")
+STATIC_DIR="$ROOT_DIR/static"
+OUTPUT_DIR="$ROOT_DIR/output"
+ALL_LANGS=(zh tw en)
 
-# Create output directory if it doesn't exist
-mkdir -p "$OUTPUT_DIR"
+FILES=(
+	_index preface
+	part-i ch1 ch2 ch3 ch4
+	part-ii ch5 ch6 ch7 ch8 ch9
+	part-iii ch10 ch11 ch12
+	colophon glossary
+)
 
-convert_to_epub() {
-	# convert all EPUB files into a single EPUB book
-	OUTPUT_BOOK="$OUTPUT_DIR/ddia.epub"
-	rm -f "$OUTPUT_BOOK"
-	echo "Converting all EPUB files into $OUTPUT_BOOK..."
+# Convert a Hugo page into plain pandoc markdown:
+#   - replace the YAML front matter with a level-1 heading from its title
+#   - /img/x.png  -> img/x.png  (resolved via --resource-path=static)
+#   - /chN#anchor, /<lang>/chN#anchor -> chN.md#anchor (resolved by pandoc --file-scope)
+#   - /chN (whole page)               -> chN.md#top (the page heading)
+preprocess() {
+	local src=$1 dst=$2
+	awk '
+		NR == 1 && $0 == "---" { fm = 1; next }
+		fm && $0 == "---"      { fm = 0; if (title != "") print "# " title " {#top}"; next }
+		fm {
+			if ($0 ~ /^title:/) {
+				title = $0
+				sub(/^title:[ \t]*/, "", title)
+				gsub(/^["\047]|["\047]$/, "", title)
+			}
+			next
+		}
+		{ print }
+	' "$src" |
+		sed -E \
+			-e 's#\]\(/img/#](img/#g' \
+			-e 's#\]\((/(zh|tw|en))?/(ch[0-9]+|part-i+|preface|glossary|colophon|toc)(\#[^)]+)\)#](\3.md\4)#g' \
+			-e 's#\]\((/(zh|tw|en))?/(ch[0-9]+|part-i+|preface|glossary|colophon|toc)\)#](\3.md\#top)#g' \
+			>"$dst"
+}
 
-	local meta_file=${INPUT_DIR}/metadata.yaml
-	local css_file=${INPUT_DIR}/js/epub.css
+build() {
+	local lang=$1
+	local content_dir="$ROOT_DIR/content/$lang"
+	local meta_file="$ROOT_DIR/metadata/$lang.yaml"
+	local build_dir="$OUTPUT_DIR/epub-src/$lang"
+	local output_book="$OUTPUT_DIR/ddia-$lang.epub"
 
-	pandoc -o "$OUTPUT_BOOK" --metadata-file="$meta_file" \
+	[[ -d "$content_dir" && -f "$meta_file" ]] || { echo "unsupported language: $lang" >&2; exit 1; }
+	rm -rf "$build_dir" "$output_book"
+	mkdir -p "$build_dir"
+
+	local inputs=()
+	for name in "${FILES[@]}"; do
+		local src="$content_dir/$name.md"
+		[[ -f "$src" ]] || { echo "missing input: $src" >&2; exit 1; }
+		preprocess "$src" "$build_dir/$name.md"
+		inputs+=("$name.md")
+	done
+
+	echo "Converting ${#inputs[@]} files into $output_book..."
+	# Run from build_dir so --file-scope ids/links use short relative names.
+	(cd "$build_dir" && pandoc -o "$output_book" \
+		--metadata-file="$meta_file" \
+		--epub-cover-image="$STATIC_DIR/img/title.png" \
+		--resource-path="$STATIC_DIR" \
 		--toc-depth=2 \
 		--top-level-division=chapter \
 		--file-scope=true \
-		--css="$css_file" \
+		--css="$ROOT_DIR/js/epub.css" \
 		--webtex \
 		--wrap=preserve \
-		"${INPUT_DIR}"/SUMMARY.md \
-		"${INPUT_DIR}"/README.md \
-		"${INPUT_DIR}"/preface.md \
-		"${INPUT_DIR}"/part-i.md \
-		"${INPUT_DIR}"/ch1.md \
-		"${INPUT_DIR}"/ch2.md \
-		"${INPUT_DIR}"/ch3.md \
-		"${INPUT_DIR}"/ch4.md \
-		"${INPUT_DIR}"/part-ii.md \
-		"${INPUT_DIR}"/ch5.md \
-		"${INPUT_DIR}"/ch6.md \
-		"${INPUT_DIR}"/ch7.md \
-		"${INPUT_DIR}"/ch8.md \
-		"${INPUT_DIR}"/ch9.md \
-		"${INPUT_DIR}"/part-iii.md \
-		"${INPUT_DIR}"/ch10.md \
-		"${INPUT_DIR}"/ch11.md \
-		"${INPUT_DIR}"/ch12.md \
-		"${INPUT_DIR}"/colophon.md \
-		"${INPUT_DIR}"/glossary.md
+		"${inputs[@]}")
 
-	echo "Converted EPUB book created at $OUTPUT_BOOK."
+	echo "EPUB book created at $output_book."
 }
 
-convert_to_epub
+main() {
+	local langs=("$@")
+	[[ ${#langs[@]} -gt 0 ]] || langs=("${ALL_LANGS[@]}")
+	for lang in "${langs[@]}"; do
+		build "$lang"
+	done
+}
+
+main "$@"

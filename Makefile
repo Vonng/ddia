@@ -17,4 +17,7 @@ translate:
 epub:
 	bin/epub
 
-.PHONY: default doc translate
+epub-zh epub-tw epub-en:
+	bin/epub $(@:epub-%=%)
+
+.PHONY: default doc translate epub epub-zh epub-tw epub-en
