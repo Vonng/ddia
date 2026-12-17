@@ -22,6 +22,7 @@ FILES=(
 #   - /img/x.png  -> img/x.png  (resolved via --resource-path=static)
 #   - /chN#anchor, /<lang>/chN#anchor -> chN.md#anchor (resolved by pandoc --file-scope)
 #   - /chN (whole page)               -> chN.md#top (the page heading)
+#     (bin/epub-links.lua sends anchors missing from an excerpt chapter to its top)
 preprocess() {
 	local src=$1 dst=$2
 	awk '
@@ -72,6 +73,7 @@ build() {
 		--toc-depth=2 \
 		--top-level-division=chapter \
 		--file-scope=true \
+		--lua-filter="$SCRIPT_DIR/epub-links.lua" \
 		--css="$ROOT_DIR/js/epub.css" \
 		--webtex \
 		--wrap=preserve \
