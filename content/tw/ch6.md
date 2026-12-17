@@ -1,5 +1,5 @@
 ---
-linktitle: "第六章：分割槽"
+title: "第六章：分割槽"
 linkTitle: "6. 分割槽"
 weight: 206
 breadcrumbs: false

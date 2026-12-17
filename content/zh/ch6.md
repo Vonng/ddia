@@ -1,5 +1,5 @@
 ---
-linktitle: "第六章：分区"
+title: "第六章：分区"
 linkTitle: "6. 分区"
 weight: 206
 breadcrumbs: false
